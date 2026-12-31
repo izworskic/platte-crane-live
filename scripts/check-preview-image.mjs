@@ -26,6 +26,7 @@ try {
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1200, 630], route);
   }
   assert.match(html, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/national-tools\/platte-crane-live"/);
+  assert.match(html, /<title>[^<]* \| Chris Izworski<\/title>/, 'the page title names its maker');
   console.log('Preview images render at the published address.');
 } finally {
   server.kill();
