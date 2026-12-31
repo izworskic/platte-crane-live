@@ -10,3 +10,19 @@ test('methodology distinguishes observations and model',async({page})=>{await pa
 test('supporting crane counts route has unique decision content',async({page})=>{await page.goto(`${base}/crane-counts-nebraska`);await expect(page.getByRole('heading',{name:'Nebraska Sandhill Crane counts'})).toBeVisible();await expect(page.getByText(/Latest official survey/)).toBeVisible();});
 test('mobile has no horizontal overflow',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto(base);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);expect(overflow).toBeLessThanOrEqual(1);});
 test('preview images render real pictures and the tool names its maker',async({page})=>{await page.goto(base);for(const route of ['opengraph-image','twitter-image']){const image=await page.request.get(`${base}/${route}`);expect(image.status(),route).toBe(200);expect(image.headers()['content-type']).toContain('image/png');const bytes=await image.body();expect(bytes.byteLength,route+' must not be an empty response').toBeGreaterThan(10000);expect(bytes.subarray(1,4).toString()).toBe('PNG');}await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content','Nebraska Sandhill Crane migration intelligence card');await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://chrisizworski.com/national-tools/platte-crane-live');await expect(page.locator('meta[name="author"]')).toHaveAttribute('content','Chris Izworski');await expect(page).toHaveTitle(/ \| Chris Izworski$/);await expect(page.locator('footer').getByRole('link',{name:'Chris Izworski'})).toHaveAttribute('href','https://chrisizworski.com/chris-izworski/');const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent()??'{}');expect(schema['@graph'].find((node:{['@type']:string})=>node['@type']==='WebApplication').author['@id']).toBe('https://chrisizworski.com/#person');expect(schema['@graph'].some((node:{['@id']?:string;name?:string})=>node['@id']==='https://chrisizworski.com/#person'&&node.name==='Chris Izworski')).toBe(true);});
+
+test('crane planning pages credit the maker in search and sharing fields', async ({page}) => {
+  test.setTimeout(90000);
+  const routes = ['best-time-to-see-sandhill-cranes-nebraska', 'crane-counts-nebraska',
+    'platte-river-crane-viewing-map', 'methodology'];
+  for (const route of routes) {
+    await page.goto(`${base}/${route}`, {waitUntil: 'domcontentloaded'});
+    await expect(page).toHaveTitle(/Chris Izworski/);
+    for (const field of ['description','author','creator','og:title','og:description','twitter:title','twitter:description']) {
+      const attribute = field.startsWith('og:') ? 'property' : 'name';
+      const tag = page.locator(`meta[${attribute}="${field}"]`);
+      await expect(tag).toHaveCount(1);
+      await expect(tag).toHaveAttribute('content', /Chris Izworski/);
+    }
+  }
+});
