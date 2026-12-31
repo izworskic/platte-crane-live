@@ -26,6 +26,8 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+      - name: Preview images at the published address
+        run: npm run check:preview
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Desktop and 390x844 journeys
